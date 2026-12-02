@@ -94,6 +94,16 @@ abstract class AbstractHealthEndpointAdditionalPathIntegrationTests<T extends Ab
 	}
 
 	@Test
+	void groupIsAvailableAtAdditionalPathWhenQueryParameterAttemptsToOverridePath() {
+		this.runner
+			.withPropertyValues("management.endpoint.health.group.live.include=diskSpace", "management.server.port=0",
+					"management.endpoint.health.group.live.additional-path=server:healthz",
+					"management.endpoint.health.group.live.show-components=always")
+			.run(withWebTestClient((client) -> testResponses(client, "/healthz?path=diskSpace"),
+					"local.server.port"));
+	}
+
+	@Test
 	void groupsAreNotConfiguredWhenHealthEndpointIsNotExposed() {
 		this.runner
 			.withPropertyValues("spring.jmx.enabled=true", "management.endpoints.web.exposure.exclude=health",

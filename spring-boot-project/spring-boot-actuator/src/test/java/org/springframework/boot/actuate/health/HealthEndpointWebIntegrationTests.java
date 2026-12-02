@@ -175,6 +175,23 @@ class HealthEndpointWebIntegrationTests {
 					.isEqualTo("DOWN"));
 	}
 
+	@WebEndpointTest
+	void whenComponentHealthIsRequestedWithClashingQueryParameterPathIsUsed(ApplicationContext context,
+			WebTestClient client) {
+		HealthIndicator healthIndicator = () -> Health.down().build();
+		ReactiveHealthIndicator reactiveHealthIndicator = () -> Mono.just(Health.down().build());
+		withHealthContributor(context, "charlie", healthIndicator, reactiveHealthIndicator,
+				() -> client.get()
+					.uri("/actuator/health/alpha?path=charlie")
+					.accept(MediaType.APPLICATION_JSON)
+					.exchange()
+					.expectStatus()
+					.isOk()
+					.expectBody()
+					.jsonPath("status")
+					.isEqualTo("UP"));
+	}
+
 	private void withHealthContributor(ApplicationContext context, String name, HealthContributor healthContributor,
 			ReactiveHealthContributor reactiveHealthContributor, ThrowingCallable callable) {
 		HealthContributorRegistry healthContributorRegistry = getContributorRegistry(context,
